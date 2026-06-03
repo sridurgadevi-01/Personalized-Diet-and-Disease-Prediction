@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="GeneDiet AI - Personalized Diet and Disease Prediction using Genetics and Machine Learning">
+    <title>GeneDiet AI - Personalized Disease Prediction & Diet Recommendations</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/report_styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+        <div class="floating-orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="logo-icon">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#6366f1" />
+                                <stop offset="50%" style="stop-color:#8b5cf6" />
+                                <stop offset="100%" style="stop-color:#ec4899" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="18" cy="18" r="16" stroke="url(#logoGrad)" stroke-width="2" fill="none" />
+                        <path d="M12 18C12 14 14 10 18 10C22 10 24 14 24 18C24 22 22 26 18 26C14 26 12 22 12 18Z"
+                            stroke="url(#logoGrad)" stroke-width="2" fill="none" />
+                        <circle cx="18" cy="13" r="2.5" fill="url(#logoGrad)" />
+                        <circle cx="18" cy="23" r="2.5" fill="url(#logoGrad)" />
+                    </svg>
+                </div>
+                <span class="brand-text">GeneDiet<span class="brand-ai">AI</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active" data-section="home">
+                    <span class="nav-icon">🏠</span>Home
+                </a>
+                <a href="#predict" class="nav-link" data-section="predict">
+                    <span class="nav-icon">🧬</span>Analysis
+                </a>
+                <a href="#diet" class="nav-link" data-section="diet">
+                    <span class="nav-icon">🍽️</span>Diet Plan
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal/Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card" id="loginCard">
+            <div class="login-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to continue your health journey</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="user@example.com"
+                        value="user@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" value="password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full btn-glow">
+                    Sign In
+                </button>
+            </form>
+            <div class="auth-toggle">
+                <p>Don't have an account? <span onclick="toggleAuth('register')">Create Account</span></p>
+            </div>
+        </div>
+
+        <!-- Register Card -->
+        <div class="login-card hidden" id="registerCard">
+            <div class="login-header">
+                <h2>Create Account</h2>
+                <p>Start your personalized health journey</p>
+            </div>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="user@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" id="regDob" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full btn-glow">
+                    Create Account
+                </button>
+            </form>
+            <div class="auth-toggle">
+                <p>Already have an account? <span onclick="toggleAuth('login')">Sign In</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until login) -->
+    <div id="mainContent" class="main-content hidden">
+
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <div class="hero-badge animate-float">
+                    <div class="badge-glow"></div>
+                    <span class="badge-icon">🧬</span>
+                    <span>AI-Powered Health Analysis</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-line">Your DNA, Your Diet</span>
+                    <span class="gradient-text animate-gradient">Personalized.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Complete our comprehensive assessment to generate your synthetic genetic profile and receive
+                    AI-driven health insights and meal plans.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-glow" onclick="scrollToSection('predict')">
+                        <span class="btn-content">
+                            <span>Start Health Analysis</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="dna-visualization">
+                    <div class="dna-helix-3d">
+                        <div class="helix-strand strand-1"></div>
+                        <div class="helix-strand strand-2"></div>
+                        <div class="helix-base" style="--i:0"></div>
+                        <div class="helix-base" style="--i:1"></div>
+                        <div class="helix-base" style="--i:2"></div>
+                        <div class="helix-base" style="--i:3"></div>
+                        <div class="helix-base" style="--i:4"></div>
+                        <div class="helix-base" style="--i:5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Section (Redesigned Flow) -->
+        <section id="predict" class="prediction-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Assessment</span>
+                    <h2>Comprehensive Health Profile</h2>
+                    <p>Enter your details to generate your synthetic genetic data and risk analysis</p>
+                </div>
+
+                <div class="prediction-wrapper">
+                    <div class="form-container" id="formContainer">
+                        <form id="predictionForm" class="prediction-form">
+                            <!-- Progress Steps -->
+                            <div class="form-progress">
+                                <div class="progress-step active" data-step="1">
+                                    <div class="step-circle">1</div>
+                                    <span>Personal</span>
+                                </div>
+                                <div class="progress-line"></div>
+                                <div class="progress-step" data-step="2">
+                                    <div class="step-circle">2</div>
+                                    <span>Lifestyle</span>
+                                </div>
+                                <div class="progress-line"></div>
+                                <div class="progress-step" data-step="3">
+                                    <div class="step-circle">3</div>
+                                    <span>Family History</span>
+                                </div>
+                            </div>
+
+                            <!-- Step 1: Personal Info -->
+                            <div class="form-step active" data-step="1">
+                                <div class="step-header">
+                                    <div class="step-icon">👤</div>
+                                    <div>
+                                        <h3>Personal Details</h3>
+                                        <p>Basic physiological metrics</p>
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="name">Patient Name</label>
+                                        <input type="text" id="name" name="name" required placeholder="Enter full name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dob">Date of Birth</label>
+                                        <input type="date" id="dob" name="dob" required
+                                            onchange="calculateAge(this.value)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="age">Age</label>
+                                        <input type="number" id="age" name="age" min="18" max="100" value="30" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="gender">Gender</label>
+                                        <select id="gender" name="gender" required>
+                                            <option value="1">Male</option>
+                                            <option value="0">Female</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="height">Height (cm)</label>
+                                        <input type="number" id="height" name="height" min="100" max="250" value="175"
+                                            required placeholder="175">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="weight">Weight (kg)</label>
+                                        <input type="number" id="weight" name="weight" min="30" max="200" value="70"
+                                            required placeholder="70">
+                                    </div>
+                                </div>
+                                <div class="step-actions">
+                                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                                        Next: Lifestyle <span>→</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Lifestyle -->
+                            <div class="form-step" data-step="2">
+                                <div class="step-header">
+                                    <div class="step-icon">🏃</div>
+                                    <div>
+                                        <h3>Lifestyle Habits</h3>
+                                        <p>Daily activity and routine</p>
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Dietary Habits</label>
+                                        <select id="diet_habits" name="diet_habits">
+                                            <option value="balanced">Balanced</option>
+                                            <option value="fast_food">High processed food</option>
+                                            <option value="vegan">Plant-based</option>
+                                            <option value="keto">Low Carb / Keto</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Physical Activity</label>
+                                        <select id="physical_activity" name="physical_activity">
+                                            <option value="sedentary">Sedentary (Low)</option>
+                                            <option value="moderate">Moderate (1-3 days/week)</option>
+                                            <option value="active">Active (4+ days/week)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Sleep Duration (hours)</label>
+                                        <input type="number" id="sleep" name="sleep" min="3" max="12" value="7">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Smoking / Alcohol</label>
+                                        <select id="habits" name="habits">
+                                            <option value="none">None</option>
+                                            <option value="smoking">Smoking only</option>
+                                            <option value="alcohol">Alcohol only</option>
+                                            <option value="both">Both</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="step-actions">
+                                    <button type="button" class="btn btn-secondary" onclick="prevStep(1)">
+                                        <span>←</span> Back
+                                    </button>
+                                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+                                        Next: Family History <span>→</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Family History -->
+                            <div class="form-step" data-step="3">
+                                <div class="step-header">
+                                    <div class="step-icon">🏥</div>
+                                    <div>
+                                        <h3>Medical History</h3>
+                                        <p>Family background for genetic inference</p>
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group full-width">
+                                        <p style="margin-bottom:16px; color:var(--text-secondary)">
+                                            Does your immediate family (parents/siblings) have a history of:
+                                        </p>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Diabetes</label>
+                                        <div class="toggle-group">
+                                            <input type="radio" id="diabetes_no" name="diabetes" value="0" checked>
+                                            <label for="diabetes_no" class="toggle-option">No</label>
+                                            <input type="radio" id="diabetes_yes" name="diabetes" value="1">
+                                            <label for="diabetes_yes" class="toggle-option">Yes</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Hypertension</label>
+                                        <div class="toggle-group">
+                                            <input type="radio" id="ht_no" name="hypertension" value="0" checked>
+                                            <label for="ht_no" class="toggle-option">No</label>
+                                            <input type="radio" id="ht_yes" name="hypertension" value="1">
+                                            <label for="ht_yes" class="toggle-option">Yes</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label>Other Genetic Conditions (e.g. Anemia, Cancer)</label>
+                                        <div class="toggle-group">
+                                            <input type="radio" id="other_no" name="family_history" value="0" checked>
+                                            <label for="other_no" class="toggle-option">No Known History</label>
+                                            <input type="radio" id="other_yes" name="family_history" value="1">
+                                            <label for="other_yes" class="toggle-option">Yes, Family History
+                                                Present</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="step-actions">
+                                    <button type="button" class="btn btn-secondary" onclick="prevStep(2)">
+                                        <span>←</span> Back
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-glow">
+                                        <span class="btn-content">
+                                            Generate DNA & Analyze
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M21 21l-4.35-4.35" />
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="results" class="results-container hidden">
+                        <div class="results-header">
+                            <div class="results-title">
+                                <span class="results-icon">📋</span>
+                                <div>
+                                    <h3>Health Risk Report</h3>
+                                    <p style="font-size: 0.9rem; color: var(--text-muted)">Analysis based on: Lifestyle
+                                        + Family History + Synthetic DNA</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-sm btn-secondary" onclick="downloadReport()">
+                                    <span>⬇️</span> Download PDF
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="resetForm()">
+                                    New Assessment
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="primaryDiagnosis" class="diagnosis-card"></div>
+
+                        <div class="results-grid">
+                            <div class="result-panel">
+                                <h4>Disease Probability Distribution</h4>
+                                <div class="chart-container">
+                                    <canvas id="riskChartCanvas"></canvas>
+                                </div>
+                            </div>
+                            <div class="result-panel">
+                                <h4>Key Risk Factors</h4>
+                                <div id="riskFactors" class="risk-factors-list">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-panel">
+                            <h4>AI Health Insights</h4>
+                            <div id="recommendations" class="recommendations-list"></div>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg btn-glow btn-full" style="margin-top: 30px;"
+                            onclick="getDietRecommendations()">
+                            <span class="btn-content">
+                                <span>🍽️</span>
+                                <span>Get Your Personalized Diet Plan</span>
+                                <span>→</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diet Section -->
+        <section id="diet" class="diet-section hidden">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Nutrition</span>
+                    <h2>Personalized Diet Protocol</h2>
+                </div>
+                <!-- Diet content populated by JS -->
+                <div id="dietResults" class="diet-grid"></div>
+                <div id="mealPlan" class="meal-plan-container hidden"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="dna-loader">
+                <div class="loader-strand"></div>
+                <div class="loader-strand"></div>
+                <div class="loader-core"></div>
+            </div>
+            <h3>Processing Health Data...</h3>
+            <p id="loadingText" class="loading-text" style="color: var(--text-secondary);">Initializing models...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

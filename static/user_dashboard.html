@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - GeneDiet AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        .dashboard-container {
+            padding: 100px 5% 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .profile-info h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .profile-info p {
+            color: var(--text-secondary);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(20, 20, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(30, 30, 45, 0.8);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            margin-left: auto;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .history-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .history-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .badge.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .badge.moderate {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .badge.low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            opacity: 0.7;
+            transition: 0.2s;
+        }
+
+        .btn-icon:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar scanned" style="background: rgba(10, 10, 16, 0.9);">
+        <div class="nav-container">
+            <div class="nav-brand" onclick="window.location.href='/'" style="cursor: pointer;">
+                <div class="logo-icon">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="16" stroke="#6366f1" stroke-width="2" fill="none" />
+                        <path d="M12 18C12 14 14 10 18 10C22 10 24 14 24 18C24 22 22 26 18 26C14 26 12 22 12 18Z"
+                            stroke="#6366f1" stroke-width="2" />
+                    </svg>
+                </div>
+                <span class="brand-text">GeneDiet<span class="brand-ai">AI</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Home</a>
+                <button class="btn btn-sm btn-logout" onclick="handleLogout()">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="avatarInitials">--</div>
+            <div class="profile-info">
+                <h1 id="userName">User Name</h1>
+                <p id="userEmail">user@example.com</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Personal Details -->
+            <div class="card">
+                <h3>Personal Information</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Age</span>
+                    <span class="detail-value" id="userAge">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date of Birth</span>
+                    <span class="detail-value" id="userDob">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Height</span>
+                    <span class="detail-value" id="userHeight">-- cm</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Weight</span>
+                    <span class="detail-value" id="userWeight">-- kg</span>
+                </div>
+            </div>
+
+            <!-- Health Status -->
+            <div class="card">
+                <h3>Recent Analysis</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Last Checkup</span>
+                    <span class="detail-value" id="lastCheckup">Never</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Primary Risk</span>
+                    <span class="detail-value" id="primaryRisk">--</span>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="/#predict" class="btn btn-primary btn-sm btn-full">New Assessment</a>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="card">
+                <h3>Account Settings</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+                    Update your password and account preferences.
+                </p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-outline btn-sm" onclick="openEditModal()">Edit Profile</button>
+                    <!-- <button class="btn btn-outline btn-sm">Change Password</button> -->
+                </div>
+            </div>
+
+            <!-- Assessment History -->
+            <div class="card full-width">
+                <h3>Family Assessment History</h3>
+                <div style="overflow-x: auto;">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Diagnosis</th>
+                                <th>Risk Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:20px; color:var(--text-secondary);">
+                                    Loading history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Update Profile</h3>
+            <form id="editForm" onsubmit="handleUpdate(event)">
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="editWeight" name="weight">
+                </div>
+                <div class="form-group">
+                    <label>Height (cm)</label>
+                    <input type="number" id="editHeight" name="height">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="editAge" name="age">
+                </div>
+                <!-- Add more fields as needed -->
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        /* Simple Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: #1e1e2d;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+        }
+    </style>
+    </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = sessionStorage.getItem('user_id');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/user/${token}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        const user = data.user;
+                        document.getElementById('userName').innerText = user.name;
+                        document.getElementById('userEmail').innerText = user.email;
+                        document.getElementById('userAge').innerText = user.age || '--';
+                        let formattedDob = user.dob || '--';
+                        if (user.dob && /^\d{4}-\d{2}-\d{2}$/.test(user.dob)) {
+                            const [y, m, d] = user.dob.split('-');
+                            formattedDob = `${d}/${m}/${y}`;
+                        }
+                        document.getElementById('userDob').innerText = formattedDob;
+                        document.getElementById('userHeight').innerText = user.height ? user.height + ' cm' : '--';
+                        document.getElementById('userWeight').innerText = user.weight ? user.weight + ' kg' : '--';
+
+                        // Set Avatar
+                        const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                        document.getElementById('avatarInitials').innerText = initials;
+                    }
+                } else {
+                    console.error('Failed to fetch user data');
+                }
+
+                // Load History
+                loadHistory(token);
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        async function loadHistory(userId) {
+            try {
+                const res = await fetch(`/api/history/${userId}`);
+                const data = await res.json();
+                const tbody = document.getElementById('historyBody');
+                tbody.innerHTML = '';
+
+                if (data.success && data.history && data.history.length > 0) {
+                    data.history.forEach(item => {
+                        const tr = document.createElement('tr');
+                        let displayRisk = item.risk_level || 'Low';
+                        if (item.primary_diagnosis === 'Healthy' || item.primary_diagnosis === 'Healthy Lifestyle') displayRisk = 'Low';
+                        else if (item.primary_diagnosis === 'Moderate Lifestyle') displayRisk = 'Moderate';
+                        else if (item.primary_diagnosis === 'Unhealthy Lifestyle') displayRisk = 'High';
+                        const riskClass = displayRisk.toLowerCase();
+
+                        tr.innerHTML = `
+                            <td style="color:white; font-weight:500;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:1.2em;">👤</span> ${item.patient_name || 'Patient'}
+                                </div>
+                            </td>
+                            <td>${item.assessment_date}</td>
+                            <td>${item.primary_diagnosis}</td>
+                            <td><span class="badge ${riskClass}">${displayRisk}</span></td>
+                            <td>
+                                <button class="btn-icon" style="color: #ef4444;" onclick="deleteHistory(${item.id})" title="Delete Record">🗑️</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    // Update Summary Cards
+                    if (data.history[0]) {
+                        if (document.getElementById('lastCheckup'))
+                            document.getElementById('lastCheckup').innerText = data.history[0].assessment_date;
+                        if (document.getElementById('primaryRisk'))
+                            document.getElementById('primaryRisk').innerText = data.history[0].primary_diagnosis;
+                    }
+
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--text-secondary);">No assessment records found.</td></tr>';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function deleteHistory(id) {
+            if (!confirm("Are you sure you want to delete this assessment record? This cannot be undone.")) return;
+            try {
+                const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    const token = sessionStorage.getItem('user_id');
+                    loadHistory(token); // Refresh list
+                } else {
+                    alert('Failed to delete record');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error deleting record');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('user_id');
+            window.location.href = '/';
+        }
+
+        function openEditModal() {
+            const w = document.getElementById('userWeight').innerText.replace(' kg', '');
+            const h = document.getElementById('userHeight').innerText.replace(' cm', '');
+            const a = document.getElementById('userAge').innerText;
+
+            if (w !== '--') document.getElementById('editWeight').value = w;
+            if (h !== '--') document.getElementById('editHeight').value = h;
+            if (a !== '--') document.getElementById('editAge').value = a;
+
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        async function handleUpdate(e) {
+            e.preventDefault();
+            const token = sessionStorage.getItem('user_id');
+            const weight = document.getElementById('editWeight').value;
+            const height = document.getElementById('editHeight').value;
+            const age = document.getElementById('editAge').value;
+
+            try {
+                const response = await fetch('/api/user/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: token,
+                        weight: weight,
+                        height: height,
+                        age: age
+                    })
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    location.reload();
+                } else {
+                    alert('Update failed');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+
+</html>
